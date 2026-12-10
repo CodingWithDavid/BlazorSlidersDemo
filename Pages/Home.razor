@@ -1,0 +1,140 @@
+@page "/"
+
+<PageTitle>BlazorSliders Demo</PageTitle>
+
+@* Layout (each splitter line in the mock is a BlazorSliders splitter):
+   1. Vertical splitter  : Workspace | (Archive + Inspector)   - starts at 220px
+   2. Vertical splitter  : Archive   | Inspector               - Archive min 200px
+   3. Horizontal splitter: Document & thread card | Record history (inside Inspector)
+*@
+<div class="app-root">
+    <AbsolutePanel AutoResize="true">
+
+        @* ---------- Splitter 1: Workspace | rest ---------- *@
+        <VerticalSliderPanel LeftPanelStartingWidth="220"
+                             SliderWidth="6"
+                             MinimumLeftPanelWidth="120"
+                             MinimumRightPanelWidth="400">
+            <LeftChildContent>
+                <div class="pane workspace">
+                    <div class="pane-header">
+                        <span class="pane-title">WORKSPACE</span>
+                        <span class="chip">Stationary · 220px</span>
+                    </div>
+                    <ul class="nav-list">
+                        @foreach (var item in NavItems)
+                        {
+                            <li class="nav-item @(item.Name == "Archive" ? "active" : "")">
+                                <span>@item.Name</span>
+                                <span class="badge">@item.Count</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </LeftChildContent>
+
+            <RightChildContent>
+
+                @* ---------- Splitter 2: Archive | Inspector ---------- *@
+                <VerticalSliderPanel LeftPanelStartingWidth="322"
+                                     SliderWidth="6"
+                                     MinimumLeftPanelWidth="200"
+                                     MinimumRightPanelWidth="300">
+                    <LeftChildContent>
+                        <div class="pane archive">
+                            <div class="pane-header">
+                                <span class="pane-title">ARCHIVE</span>
+                                <span class="chip">Resizable · 200–600px</span>
+                            </div>
+                            <div class="list-item selected">
+                                <div class="list-meta"><span class="doc-id">DOC-108</span><span>Nov 28</span></div>
+                                <div class="list-title">Legacy jQuery UI Resizable Removal Notes</div>
+                                <div class="list-snippet">Post-mortem from retiring 45KB of legacy splitter scripts in favor of...</div>
+                            </div>
+                        </div>
+                    </LeftChildContent>
+
+                    <RightChildContent>
+                        <div class="pane inspector-wrap">
+                            <div class="pane-header">
+                                <span class="pane-title">DOCUMENT &amp; THREAD INSPECTOR</span>
+                                <span class="chip">Flexible · flex: 1</span>
+                            </div>
+
+                            @* ---------- Splitter 3: card area / history ---------- *@
+                            <div class="inspector-body">
+                                <HorizontalSliderPanel PanelPosition="PanelPosition.Right"
+                                                       TopPanelHeight="600"
+                                                       SliderHeight="4"
+                                                       MinimumTopPanelHeight="150"
+                                                       MinimumBottomPanelHeight="100">
+                                    <TopChildContent>
+                                        <div class="inspector-top">
+                                            <div class="card doc-card">
+                                                <div class="doc-card-head">
+                                                    <div class="tags">
+                                                        <span class="doc-id boxed">DOC-108</span>
+                                                        <span class="tag">Cleanup</span>
+                                                        <span class="tag">Post-Mortem</span>
+                                                    </div>
+                                                    <span class="date">Nov 28</span>
+                                                </div>
+                                                <h2>Legacy jQuery UI Resizable Removal Notes</h2>
+                                                <div class="author">Author: <strong>Platform Team</strong></div>
+                                                <p>Removing legacy jQuery UI resizable reduced bundle size and eliminated layout thrashing on window resize events across 12 internal admin views.</p>
+                                            </div>
+
+                                            <div class="card note-card">
+                                                <span class="dot"></span>
+                                                <p>
+                                                    <strong>Why the right pane uses <code>flex: 1; min-width: 0;</code>:</strong>
+                                                    Because the left sidebar is stationary (<code>220px</code>) and the middle pane
+                                                    resizes between <code>200px</code> and <code>600px</code>, this right pane
+                                                    automatically absorbs whatever horizontal space remains—preventing dead
+                                                    whitespace on shrink and horizontal page overflow on expand.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </TopChildContent>
+
+                                    <BottomChildContent>
+                                        <div class="inspector-bottom">
+                                            @foreach (var entry in History)
+                                            {
+                                                <div class="card history-card">
+                                                    <span class="dot"></span>
+                                                    <span>@entry</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </BottomChildContent>
+                                </HorizontalSliderPanel>
+                            </div>
+                        </div>
+                    </RightChildContent>
+                </VerticalSliderPanel>
+
+            </RightChildContent>
+        </VerticalSliderPanel>
+
+    </AbsolutePanel>
+</div>
+
+@code {
+    private record NavItem(string Name, int Count);
+
+    private static readonly NavItem[] NavItems =
+    [
+        new("Inbox", 2),
+        new("Assigned to Me", 2),
+        new("Architecture RFCs", 2),
+        new("Escalations", 1),
+        new("Archive", 1),
+    ];
+
+    private static readonly string[] History =
+    [
+        "12/08/2027 - 07:04 - Record history jflakdjflaksdjflkasdjflaksdjflkasdjfklasjdfklasjdfasdjfasjdflajsdflasjdfladjs",
+        "12/07/2027 - 17:25 - Record history jflakdjflaksdjflkasdjflaksdjflkasdjfklasjdfklasjdfasdjfasjdflajsdflasjdfladjs",
+    ];
+}
